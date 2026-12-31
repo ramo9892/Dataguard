@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "dataguard_auditor": {
+      "licenselens_checker": "https://ramo9892.github.io/licenselens/licenselens_checker"
+    }
+  }
+}

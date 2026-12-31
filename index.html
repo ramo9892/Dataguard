@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataGuard — Browser-Local Dataset Auditor (Open Agentic Web)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assistant.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>DataGuard</h1>
+        <p>Private, zero-upload CSV/JSON dataset auditor · Open Agentic Web MVP 0.3</p>
+      </div>
+      <div class="badges">
+        <span class="badge">100% Browser-Local</span>
+        <span class="badge">agent-manifest.json</span>
+        <span class="badge">Partner: LicenseLens</span>
+      </div>
+    </header>
+
+    <div class="controls">
+      <label class="file-btn">
+        Upload CSV / JSON
+        <input id="fileInput" type="file" accept=".csv,.json" hidden />
+      </label>
+      <button id="loadSampleBtn" class="secondary">Load Sample Dataset</button>
+      <select id="targetSelect" aria-label="Target column for leakage check">
+        <option value="">Target column (leakage check)</option>
+      </select>
+      <button id="runAuditBtn" class="secondary">Run Audit</button>
+      <button id="exportMaskBtn" class="secondary">Export Redacted CSV</button>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="kpi-label">Rows</div><div class="kpi-val" id="kpiRows">0</div></div>
+      <div class="card"><div class="kpi-label">Columns</div><div class="kpi-val" id="kpiCols">0</div></div>
+      <div class="card"><div class="kpi-label">Duplicate Rows</div><div class="kpi-val" id="kpiDupes">0</div></div>
+      <div class="card"><div class="kpi-label">PII Flagged Cols</div><div class="kpi-val" id="kpiPII">0</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:1.1rem;">Column Risk Report</h2>
+        <div class="muted" id="datasetName">No dataset loaded yet — upload a CSV/JSON or click "Load Sample Dataset".</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Type</th>
+              <th>Null %</th>
+              <th>PII Risk</th>
+              <th>Target |r|</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody">
+            <tr><td colspan="6" class="muted">Waiting for data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:1.1rem;">Agent Assistant</h2>
+        <div class="muted">Runs in your browser. Consults <strong>LicenseLens</strong> across origins with consent before answering license questions.</div>
+        <div class="log" id="chatLog" style="margin-top:10px;">DataGuard ready. Load a dataset and ask:
+- "Summarize nulls and duplicates"
+- "Scan PII risks"
+- "Check leakage for target outcome"
+- "Can I combine MIT and CC-BY-NC-4.0 commercially?"</div>
+        <div class="row">
+          <input id="chatInput" type="text" placeholder="Ask DataGuard or LicenseLens..." />
+          <button id="chatSend">Ask</button>
+        </div>
+        <details>
+          <summary>⚙ AI Model Settings (BYOK — stays in your browser)</summary>
+          <div class="muted" style="margin-top:6px;">
+            Default router: <code>https://api.otari.ai/api/v1</code> · Model: <code>alibaba/qwen3.8-flash</code>.
+            When no API key is entered, deterministic local tool summaries still work offline.
+          </div>
+          <div class="row"><input id="routerUrl" type="text" value="https://api.otari.ai/api/v1" placeholder="OpenAI-compatible base URL" /></div>
+          <div class="row"><input id="modelName" type="text" value="alibaba/qwen3.8-flash" placeholder="Model name" /></div>
+          <div class="row"><input id="apiKey" type="password" placeholder="Optional API key (stored in localStorage only)" /></div>
+          <div class="row">
+            <button id="saveKeyBtn" class="secondary">Save Settings</button>
+            <button id="clearKeyBtn" class="danger">Clear Key</button>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <p class="muted" style="margin-top:20px;">
+      Machine-readable artifacts: <a href="agent-manifest.json">agent-manifest.json</a> ·
+      <a href="dataguard_auditor.network.json">dataguard_auditor.network.json</a> ·
+      <a href="links.json">links.json</a>
+    </p>
+  </div>
+  <script src="app.js"></script>
+<!--
+  Assistant mount. Put this section where visitors expect help, for example below the
+  main content or beside the cart. Keep the ids: site.js uses #assistant-status and
+  #agent-app, and the runtime fills the data-ns-slot elements.
+  Also add <script type="module" src="site.js"></script> to the page head. If the page
+  script exports its page object for site.js and the actions module, load it with
+  type="module" too.
+-->
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask DataGuard</h2>
+  <p>I audit CSV/JSON datasets locally for PII, nulls, duplicates, and target leakage, and can check license compatibility via LicenseLens.</p>
+  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+
+</body>
+</html>

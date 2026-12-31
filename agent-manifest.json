@@ -1,0 +1,88 @@
+{
+  "brand": "DataGuard Assistant",
+  "networks": [
+    {
+      "name": "dataguard_auditor",
+      "front_man": "dataguard_assistant",
+      "hocon": "./dataguard_auditor.network.json",
+      "description": "Audit local CSV/JSON datasets for nulls, duplicates, PII exposure, and target leakage without uploading rows to any server.",
+      "tags": [
+        "agentified-website",
+        "data-quality",
+        "privacy"
+      ],
+      "sample_queries": [
+        "Summarize nulls and duplicate rows in my dataset.",
+        "Scan my loaded dataset for PII risks.",
+        "Check target leakage for the outcome column.",
+        "Can I combine MIT and CC-BY-NC-4.0 commercially?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://ramo9892.github.io"
+  ],
+  "peer_policy": {
+    "mode": "allowlist",
+    "deny_origins": [],
+    "note": "Only LicenseLens on ramo9892.github.io is allowed as an external peer."
+  },
+  "agent_mcp": {
+    "protocol": "dataguard-agent-mcp/v1",
+    "network": "dataguard_auditor",
+    "front_man": "dataguard_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#38bdf8"
+  },
+  "linking": {
+    "protocol": "dataguard-link/v1",
+    "exports": [
+      {
+        "network": "dataguard_auditor",
+        "front_man": "dataguard_assistant",
+        "aliases": [
+          "dataguard_auditor",
+          "dataguard_assistant"
+        ],
+        "url": "dataguard_auditor"
+      }
+    ],
+    "imports": [
+      {
+        "name": "licenselens_checker",
+        "url": "https://ramo9892.github.io/licenselens/licenselens_checker"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_dataset_summary",
+      "scan_pii_risks",
+      "check_target_leakage",
+      "flag_columns",
+      "export_redacted_csv"
+    ]
+  }
+}
